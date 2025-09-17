@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { useState, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -24,11 +25,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { categories } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, Send } from 'lucide-react';
-import { useState } from 'react';
 import { Icon } from '@/components/ui/icon';
+import { submitGroup } from './actions';
+import { GroupCategory } from '@/lib/types';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+
 
 const formSchema = z.object({
   link: z
@@ -47,6 +51,18 @@ const formSchema = z.object({
 export function SubmitGroupForm() {
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [categories, setCategories] = useState<GroupCategory[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+        const categoriesCollection = collection(db, 'categories');
+        const categoriesSnapshot = await getDocs(categoriesCollection);
+        const fetchedCategories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GroupCategory));
+        setCategories(fetchedCategories);
+    };
+    fetchCategories();
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -56,16 +72,25 @@ export function SubmitGroupForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, this would be a server action to save to a database.
-    console.log(values);
-    toast({
-      title: 'Group Submitted!',
-      description:
-        'Your group has been submitted for review. It will appear on the site once approved.',
-    });
-    setIsSubmitted(true);
-    form.reset();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    const result = await submitGroup(values);
+    setIsLoading(false);
+    
+    if (result.success) {
+        toast({
+            title: 'Group Submitted!',
+            description: 'Your group has been submitted for review. It will appear on the site once approved.',
+        });
+        setIsSubmitted(true);
+        form.reset();
+    } else {
+        toast({
+            title: 'Submission Failed',
+            description: result.message,
+            variant: 'destructive',
+        });
+    }
   }
 
   if (isSubmitted) {
@@ -164,9 +189,9 @@ export function SubmitGroupForm() {
                     </FormItem>
                 )}
                 />
-                <Button type="submit" className="w-full sm:w-auto" disabled={form.formState.isSubmitting}>
+                <Button type="submit" className="w-full sm:w-auto" disabled={isLoading || form.formState.isSubmitting}>
                     <Send className="mr-2 h-4 w-4" />
-                    Submit for Review
+                    {isLoading ? 'Submitting...' : 'Submit for Review'}
                 </Button>
             </form>
             </Form>

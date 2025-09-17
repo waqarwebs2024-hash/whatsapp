@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { categories as initialCategories } from '@/lib/data';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -18,10 +17,35 @@ import { Label } from '@/components/ui/label';
 import { Plus, Trash2, Edit } from 'lucide-react';
 import { GroupCategory } from '@/lib/types';
 import { Icon } from '@/components/ui/icon';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Server actions would go in a separate 'actions.ts' file in a real app
+async function addCategory(name: string, icon: string) {
+    // This is a placeholder. In a real app, this would be a server action.
+    console.log('Adding category:', name, icon);
+    // await addDoc(collection(db, 'categories'), { name, icon });
+    // revalidatePath('/admin/categories');
+}
+
 
 export default function AdminCategoriesPage() {
-    const [categories, setCategories] = useState<GroupCategory[]>(initialCategories);
+    const [categories, setCategories] = useState<GroupCategory[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const [newCategoryName, setNewCategoryName] = useState('');
+
+    useEffect(() => {
+        const fetchCategories = async () => {
+            setIsLoading(true);
+            const categoriesCollection = collection(db, 'categories');
+            const categoriesSnapshot = await getDocs(categoriesCollection);
+            const fetchedCategories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GroupCategory));
+            setCategories(fetchedCategories);
+            setIsLoading(false);
+        };
+        fetchCategories();
+    }, []);
 
     const handleAddCategory = () => {
         if (newCategoryName.trim()) {
@@ -33,7 +57,7 @@ export default function AdminCategoriesPage() {
             };
             setCategories([...categories, newCategory]);
             setNewCategoryName('');
-            // Close dialog - assuming you control open state from parent
+            // Close dialog would be handled by state controlling Dialog open prop
         }
     };
 
@@ -58,7 +82,7 @@ export default function AdminCategoriesPage() {
             <DialogHeader>
               <DialogTitle>Add New Category</DialogTitle>
               <DialogDescription>
-                Enter the name for the new category. The icon will be a default plus sign.
+                Enter the name for the new category. The icon will be a default plus sign for now.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -85,7 +109,13 @@ export default function AdminCategoriesPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-4">
-              {categories.map((category) => (
+              {isLoading ? (
+                <>
+                    <Skeleton className="h-14 w-full" />
+                    <Skeleton className="h-14 w-full" />
+                    <Skeleton className="h-14 w-full" />
+                </>
+              ) : categories.map((category) => (
                 <div key={category.id} className="flex items-center justify-between rounded-md border p-4">
                   <div className="flex items-center gap-4">
                     <Icon name={category.icon} className="h-6 w-6 text-muted-foreground" />

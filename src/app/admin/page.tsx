@@ -1,12 +1,24 @@
-import { groups } from '@/lib/data';
+import { db } from '@/lib/firebase';
+import { collection, getDocs } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Clock, Grid, ThumbsDown } from 'lucide-react';
+import type { Group } from '@/lib/types';
 
-export default function AdminDashboardPage() {
-  const totalGroups = groups.length;
-  const approvedGroups = groups.filter((g) => g.status === 'approved').length;
-  const pendingGroups = groups.filter((g) => g.status === 'pending').length;
-  const rejectedGroups = groups.filter((g) => g.status === 'rejected').length;
+async function getGroupStats() {
+    const groupsCollection = collection(db, 'groups');
+    const groupsSnapshot = await getDocs(groupsCollection);
+    const groups = groupsSnapshot.docs.map(doc => doc.data() as Group);
+    
+    const totalGroups = groups.length;
+    const approvedGroups = groups.filter((g) => g.status === 'approved').length;
+    const pendingGroups = groups.filter((g) => g.status === 'pending').length;
+    const rejectedGroups = groups.filter((g) => g.status === 'rejected').length;
+
+    return { totalGroups, approvedGroups, pendingGroups, rejectedGroups };
+}
+
+export default async function AdminDashboardPage() {
+  const { totalGroups, approvedGroups, pendingGroups, rejectedGroups } = await getGroupStats();
 
   const stats = [
     { title: 'Total Groups', value: totalGroups, icon: Grid },
