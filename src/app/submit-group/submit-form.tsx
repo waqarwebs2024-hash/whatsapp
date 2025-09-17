@@ -125,7 +125,7 @@ export function SubmitGroupForm() {
         <CardHeader>
             <CardTitle className="font-headline text-3xl">Submit a New Group</CardTitle>
             <CardDescription>
-                Fill out the form below to add your WhatsApp group to our hub. All submissions are reviewed by an admin before being published.
+                Fill out the form below to add your WhatsApp group to our hub. The group's name and icon will be fetched automatically. All submissions are reviewed by an admin before being published.
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -141,7 +141,7 @@ export function SubmitGroupForm() {
                         <Input placeholder="https://chat.whatsapp.com/..." {...field} />
                     </FormControl>
                     <FormDescription>
-                        This must be a valid WhatsApp group invite link.
+                        This must be a valid WhatsApp group invite link. The group name will be fetched automatically from this link.
                     </FormDescription>
                     <FormMessage />
                     </FormItem>

@@ -5,20 +5,20 @@ import { ref, push, serverTimestamp, set } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import type { GroupFormInput } from '@/lib/types';
 
-const getGroupNameFromLink = async (link: string): Promise<string> => {
+const getGroupNameFromLink = (link: string): string => {
     try {
         const path = new URL(link).pathname;
         const name = path.substring(1).replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
         return name || 'Unnamed Group';
     } catch (error) {
-        console.error('Error fetching group name:', error);
+        console.error('Error parsing group name:', error);
         return 'Unnamed Group';
     }
 };
 
 export async function submitGroup(formData: GroupFormInput) {
   try {
-    const groupName = await getGroupNameFromLink(formData.link);
+    const groupName = getGroupNameFromLink(formData.link);
     
     const groupsRef = ref(db, 'groups');
     const newGroupRef = push(groupsRef);
@@ -30,7 +30,7 @@ export async function submitGroup(formData: GroupFormInput) {
       link: formData.link,
       status: 'pending' as const,
       members: 0,
-      iconUrl: `https://picsum.photos/seed/${Math.random()}/200/200`,
+      iconUrl: `https://picsum.photos/seed/${newGroupRef.key}/200/200`,
       imageHint: 'abstract placeholder',
       submittedAt: serverTimestamp(),
     };
