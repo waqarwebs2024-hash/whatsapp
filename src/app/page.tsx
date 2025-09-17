@@ -9,12 +9,17 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 async function getGroups(): Promise<Group[]> {
   const groupsRef = ref(db, 'groups');
-  const q = query(groupsRef, orderByChild('status'), equalTo('approved'));
-  const snapshot = await get(q);
+  // Querying by status requires an index in Firebase Realtime Database rules.
+  // To avoid this for now, we will fetch all and filter client-side.
+  // For production, add: "groups": { ".indexOn": "status" } to your rules.
+  const snapshot = await get(groupsRef);
   const groups: Group[] = [];
   if (snapshot.exists()) {
     snapshot.forEach(childSnapshot => {
-      groups.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+      const group = { id: childSnapshot.key!, ...childSnapshot.val() };
+      if (group.status === 'approved') {
+        groups.push(group);
+      }
     });
   }
   // Sort by timestamp descending
