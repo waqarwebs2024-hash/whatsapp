@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "react",
+      "description": "Abstract representation of React code.",
+      "imageUrl": "https://picsum.photos/seed/react/400/300",
+      "imageHint": "code abstract"
+    },
+    {
+      "id": "nextjs",
+      "description": "Futuristic city skyline representing Next.js.",
+      "imageUrl": "https://picsum.photos/seed/nextjs/400/300",
+      "imageHint": "futuristic city"
+    },
+    {
+      "id": "eldenring",
+      "description": "Vast fantasy landscape from Elden Ring.",
+      "imageUrl": "https://picsum.photos/seed/eldenring/400/300",
+      "imageHint": "fantasy landscape"
+    },
+    {
+      "id": "indiegame",
+      "description": "Pixel art style indie game.",
+      "imageUrl": "https://picsum.photos/seed/indiegame/400/300",
+      "imageHint": "pixel art"
+    },
+    {
+      "id": "language",
+      "description": "A world map for a language exchange group.",
+      "imageUrl": "https://picsum.photos/seed/language/400/300",
+      "imageHint": "world map"
+    },
+    {
+      "id": "gardening",
+      "description": "Potted plants for a gardening group.",
+      "imageUrl": "https://picsum.photos/seed/gardening/400/300",
+      "imageHint": "potted plants"
+    },
+    {
+      "id": "asia",
+      "description": "An Asian temple for a travel group.",
+      "imageUrl": "https://picsum.photos/seed/asia/400/300",
+      "imageHint": "temple asia"
+    },
+    {
+      "id": "baking",
+      "description": "Freshly baked bread and pastries.",
+      "imageUrl": "https://picsum.photos/seed/baking/400/300",
+      "imageHint": "bread pastry"
+    },
+    {
+      "id": "digitalart",
+      "description": "Abstract colorful digital art.",
+      "imageUrl": "https://picsum.photos/seed/digitalart/400/300",
+      "imageHint": "abstract color"
+    },
+    {
+      "id": "python",
+      "description": "Python logo or snake.",
+      "imageUrl": "https://picsum.photos/seed/python/400/300",
+      "imageHint": "snake code"
+    }
+  ]
 }
