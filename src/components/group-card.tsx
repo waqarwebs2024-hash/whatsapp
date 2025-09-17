@@ -100,17 +100,6 @@ export function GroupCard({ group, category }: GroupCardProps) {
       </CardHeader>
       <CardContent className="flex-grow">
         <CardDescription>{group.description}</CardDescription>
-        {group.previewMessage && (
-          <div className="mt-4 rounded-md border bg-muted/50 p-3">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span>AI-Generated Preview</span>
-            </div>
-            <p className="text-sm italic text-muted-foreground">
-              "{group.previewMessage}"
-            </p>
-          </div>
-        )}
       </CardContent>
       <CardFooter className="flex justify-between">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">

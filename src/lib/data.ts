@@ -24,7 +24,6 @@ export const groups: Group[] = [
     imageHint: 'code abstract',
     status: 'approved',
     submittedAt: new Date('2023-10-01T10:00:00Z'),
-    previewMessage: 'User1: Hey, has anyone tried the new React 19 features? The automatic memoization is a game-changer! User2: I have! It simplified my components so much.'
   },
   {
     id: '2',

@@ -17,5 +17,4 @@ export interface Group {
   imageHint: string;
   status: GroupStatus;
   submittedAt: Date;
-  previewMessage?: string;
 }
