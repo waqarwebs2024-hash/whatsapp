@@ -108,7 +108,8 @@ export const columns: ColumnDef<Group>[] = [
         );
       },
     cell: ({ row }) => {
-        const date = row.getValue('submittedAt') as Date;
+        const timestamp = row.getValue('submittedAt') as number;
+        const date = new Date(timestamp);
         return <div className="font-medium">{date.toLocaleDateString()}</div>
     }
   },

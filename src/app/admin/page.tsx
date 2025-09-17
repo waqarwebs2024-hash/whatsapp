@@ -1,13 +1,18 @@
 import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { ref, get } from 'firebase/database';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Clock, Grid, ThumbsDown } from 'lucide-react';
 import type { Group } from '@/lib/types';
 
 async function getGroupStats() {
-    const groupsCollection = collection(db, 'groups');
-    const groupsSnapshot = await getDocs(groupsCollection);
-    const groups = groupsSnapshot.docs.map(doc => doc.data() as Group);
+    const groupsRef = ref(db, 'groups');
+    const snapshot = await get(groupsRef);
+    const groups: Group[] = [];
+    if (snapshot.exists()) {
+        snapshot.forEach(childSnapshot => {
+            groups.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+        });
+    }
     
     const totalGroups = groups.length;
     const approvedGroups = groups.filter((g) => g.status === 'approved').length;

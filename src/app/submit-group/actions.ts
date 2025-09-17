@@ -1,15 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { ref, push, serverTimestamp, set } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import type { GroupFormInput } from '@/lib/types';
 
-// This is a mock function to simulate extracting a group name
-// In a real app, you might use a library to fetch the page title from the URL
 const getGroupNameFromLink = async (link: string): Promise<string> => {
     try {
-        // Basic extraction from URL path
         const path = new URL(link).pathname;
         const name = path.substring(1).replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
         return name || 'Unnamed Group';
@@ -22,19 +19,23 @@ const getGroupNameFromLink = async (link: string): Promise<string> => {
 export async function submitGroup(formData: GroupFormInput) {
   try {
     const groupName = await getGroupNameFromLink(formData.link);
+    
+    const groupsRef = ref(db, 'groups');
+    const newGroupRef = push(groupsRef);
+    
     const newGroup = {
       name: groupName,
       description: formData.description,
       category: formData.category,
       link: formData.link,
       status: 'pending' as const,
-      members: 0, // Will be updated later
+      members: 0,
       iconUrl: `https://picsum.photos/seed/${Math.random()}/200/200`,
       imageHint: 'abstract placeholder',
       submittedAt: serverTimestamp(),
     };
 
-    await addDoc(collection(db, 'groups'), newGroup);
+    await set(newGroupRef, newGroup);
 
     revalidatePath('/');
     revalidatePath('/admin/groups');

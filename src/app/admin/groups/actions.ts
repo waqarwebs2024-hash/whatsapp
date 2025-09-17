@@ -1,14 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { ref, update, remove } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import type { GroupStatus } from '@/lib/types';
 
 export async function updateGroupStatus(groupId: string, status: GroupStatus) {
   try {
-    const groupRef = doc(db, 'groups', groupId);
-    await updateDoc(groupRef, { status });
+    const groupRef = ref(db, `groups/${groupId}`);
+    await update(groupRef, { status });
     revalidatePath('/admin/groups');
     revalidatePath('/');
     return { success: true, message: `Group status updated to ${status}.` };
@@ -20,8 +20,8 @@ export async function updateGroupStatus(groupId: string, status: GroupStatus) {
 
 export async function deleteGroup(groupId: string) {
   try {
-    const groupRef = doc(db, 'groups', groupId);
-    await deleteDoc(groupRef);
+    const groupRef = ref(db, `groups/${groupId}`);
+    await remove(groupRef);
     revalidatePath('/admin/groups');
     revalidatePath('/');
     return { success: true, message: 'Group deleted successfully.' };

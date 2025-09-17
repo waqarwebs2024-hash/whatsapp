@@ -1,4 +1,3 @@
-import type { Timestamp } from 'firebase/firestore';
 
 export interface GroupCategory {
   id: string;
@@ -18,7 +17,7 @@ export interface Group {
   iconUrl: string;
   imageHint: string;
   status: GroupStatus;
-  submittedAt: Date | Timestamp;
+  submittedAt: number; // Store as timestamp
 }
 
 export interface GroupFormInput {

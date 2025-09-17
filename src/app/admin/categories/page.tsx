@@ -17,18 +17,9 @@ import { Label } from '@/components/ui/label';
 import { Plus, Trash2, Edit } from 'lucide-react';
 import { GroupCategory } from '@/lib/types';
 import { Icon } from '@/components/ui/icon';
-import { collection, getDocs } from 'firebase/firestore';
+import { ref, get } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
-
-// Server actions would go in a separate 'actions.ts' file in a real app
-async function addCategory(name: string, icon: string) {
-    // This is a placeholder. In a real app, this would be a server action.
-    console.log('Adding category:', name, icon);
-    // await addDoc(collection(db, 'categories'), { name, icon });
-    // revalidatePath('/admin/categories');
-}
-
 
 export default function AdminCategoriesPage() {
     const [categories, setCategories] = useState<GroupCategory[]>([]);
@@ -38,10 +29,15 @@ export default function AdminCategoriesPage() {
     useEffect(() => {
         const fetchCategories = async () => {
             setIsLoading(true);
-            const categoriesCollection = collection(db, 'categories');
-            const categoriesSnapshot = await getDocs(categoriesCollection);
-            const fetchedCategories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GroupCategory));
-            setCategories(fetchedCategories);
+            const categoriesRef = ref(db, 'categories');
+            const snapshot = await get(categoriesRef);
+            if (snapshot.exists()) {
+                const fetchedCategories: GroupCategory[] = [];
+                snapshot.forEach(childSnapshot => {
+                    fetchedCategories.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+                });
+                setCategories(fetchedCategories);
+            }
             setIsLoading(false);
         };
         fetchCategories();
@@ -55,6 +51,8 @@ export default function AdminCategoriesPage() {
                 name: newCategoryName,
                 icon: 'Plus', 
             };
+            // This is a client-side update only for now.
+            // In a real app, a server action would add this to the database.
             setCategories([...categories, newCategory]);
             setNewCategoryName('');
             // Close dialog would be handled by state controlling Dialog open prop

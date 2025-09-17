@@ -30,7 +30,7 @@ import { Check, Send } from 'lucide-react';
 import { Icon } from '@/components/ui/icon';
 import { submitGroup } from './actions';
 import { GroupCategory } from '@/lib/types';
-import { collection, getDocs } from 'firebase/firestore';
+import { ref, get } from 'firebase/database';
 import { db } from '@/lib/firebase';
 
 
@@ -56,10 +56,15 @@ export function SubmitGroupForm() {
 
   useEffect(() => {
     const fetchCategories = async () => {
-        const categoriesCollection = collection(db, 'categories');
-        const categoriesSnapshot = await getDocs(categoriesCollection);
-        const fetchedCategories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GroupCategory));
-        setCategories(fetchedCategories);
+        const categoriesRef = ref(db, 'categories');
+        const snapshot = await get(categoriesRef);
+        if (snapshot.exists()) {
+            const fetchedCategories: GroupCategory[] = [];
+            snapshot.forEach(childSnapshot => {
+                fetchedCategories.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+            });
+            setCategories(fetchedCategories);
+        }
     };
     fetchCategories();
   }, []);

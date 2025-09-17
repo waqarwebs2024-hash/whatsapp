@@ -1,24 +1,24 @@
 import { db } from '@/lib/firebase';
 import { Group } from '@/lib/types';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { ref, get, query, orderByChild } from 'firebase/database';
 import { columns } from './columns';
 import { DataTable } from './data-table';
 
-async function getGroups() {
-    const groupsCollection = collection(db, 'groups');
-    const q = query(groupsCollection, orderBy('submittedAt', 'desc'));
-    const groupsSnapshot = await getDocs(q);
-    const groups = groupsSnapshot.docs.map(doc => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        ...data,
-        submittedAt: (data.submittedAt as any).toDate(),
-      } as Group;
-    });
-    return groups;
+async function getGroups(): Promise<Group[]> {
+    const groupsRef = ref(db, 'groups');
+    const q = query(groupsRef, orderByChild('submittedAt'));
+    const snapshot = await get(q);
+    if (snapshot.exists()) {
+        const groups: Group[] = [];
+        snapshot.forEach(childSnapshot => {
+            groups.push({ id: childSnapshot.key, ...childSnapshot.val() });
+        });
+        // Realtime Database doesn't support descending order queries out of the box on the server.
+        // We fetch and then reverse. For large datasets, client-side sorting or a different data structure would be better.
+        return groups.reverse();
+    }
+    return [];
 }
-
 
 export default async function AdminGroupsPage() {
   const groups = await getGroups();

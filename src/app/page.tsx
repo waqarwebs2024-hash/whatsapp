@@ -3,40 +3,41 @@
 import { GroupGrid } from '@/components/group-grid';
 import { db } from '@/lib/firebase';
 import { Group, GroupCategory } from '@/lib/types';
-import { collection, getDocs, query, where, orderBy, doc, setDoc } from 'firebase/firestore';
+import { ref, get, query, orderByChild, equalTo, set } from 'firebase/database';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
-async function getGroups() {
-  const groupsCollection = collection(db, 'groups');
-  const q = query(groupsCollection, where('status', '==', 'approved'), orderBy('submittedAt', 'desc'));
-  const groupsSnapshot = await getDocs(q);
-  const groups = groupsSnapshot.docs.map(doc => {
-    const data = doc.data();
-    return {
-      id: doc.id,
-      ...data,
-      // Convert Firestore Timestamp to Date
-      submittedAt: (data.submittedAt as any).toDate(),
-    } as Group;
-  });
-  return groups;
+async function getGroups(): Promise<Group[]> {
+  const groupsRef = ref(db, 'groups');
+  const q = query(groupsRef, orderByChild('status'), equalTo('approved'));
+  const snapshot = await get(q);
+  const groups: Group[] = [];
+  if (snapshot.exists()) {
+    snapshot.forEach(childSnapshot => {
+      groups.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+    });
+  }
+  return groups.sort((a, b) => b.submittedAt - a.submittedAt);
 }
 
-async function getCategories() {
-  const categoriesCollection = collection(db, 'categories');
-  const categoriesSnapshot = await getDocs(categoriesCollection);
-  // If no categories, seed them
-  if (categoriesSnapshot.empty) {
+async function getCategories(): Promise<GroupCategory[]> {
+  const categoriesRef = ref(db, 'categories');
+  const snapshot = await get(categoriesRef);
+  if (!snapshot.exists()) {
     console.log('No categories found, seeding...');
     const { categories: seedCategories } = await import('@/lib/data');
-    for (const category of seedCategories) {
-        const { id, ...catData } = category;
-        await setDoc(doc(db, 'categories', id), catData);
-    }
+    const updates: { [key: string]: Omit<GroupCategory, 'id'> } = {};
+    seedCategories.forEach(category => {
+      const { id, ...catData } = category;
+      updates[id] = catData;
+    });
+    await set(ref(db, 'categories'), updates);
     return seedCategories;
   }
-  const categories = categoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GroupCategory));
+  const categories: GroupCategory[] = [];
+  snapshot.forEach(childSnapshot => {
+    categories.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+  });
   return categories;
 }
 
