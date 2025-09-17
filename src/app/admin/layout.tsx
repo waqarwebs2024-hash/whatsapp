@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid, Folder, PanelLeft } from 'lucide-react';
+import { Home, Grid, Folder, PanelLeft, LogOut } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -12,9 +12,13 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarTrigger
+  SidebarTrigger,
+  SidebarFooter,
+  SidebarSeparator
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { logout } from './login/actions';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -24,6 +28,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/groups', label: 'Groups', icon: Grid },
     { href: '/admin/categories', label: 'Categories', icon: Folder },
   ];
+  
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
 
   return (
     <SidebarProvider>
@@ -54,6 +63,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ))}
           </SidebarMenu>
         </SidebarContent>
+        <SidebarSeparator />
+        <SidebarFooter className="p-2">
+          <form action={logout}>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip={{children: "Logout"}} asChild>
+                    <button type="submit" className="w-full">
+                      <LogOut />
+                      <span>Logout</span>
+                    </button>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </form>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-background px-6">
