@@ -17,6 +17,7 @@ async function getGroups(): Promise<Group[]> {
       groups.push({ id: childSnapshot.key!, ...childSnapshot.val() });
     });
   }
+  // Sort by timestamp descending
   return groups.sort((a, b) => b.submittedAt - a.submittedAt);
 }
 
@@ -41,7 +42,7 @@ async function getCategories(): Promise<GroupCategory[]> {
   return categories;
 }
 
-function HomePageContent() {
+export default function Home() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [categories, setCategories] = useState<GroupCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +58,6 @@ function HomePageContent() {
         setCategories(categoriesData);
       } catch (error) {
         console.error("Error fetching data:", error);
-        // Handle error state in UI if needed
       } finally {
         setLoading(false);
       }
@@ -98,8 +98,3 @@ const CardSkeleton = () => (
         </div>
     </div>
 )
-
-
-export default function Home() {
-  return <HomePageContent />;
-}
