@@ -1,31 +1,25 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { ref, push, serverTimestamp, set } from 'firebase/database';
+import { ref, push, serverTimestamp, set, query, orderByChild, equalTo, get } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import type { GroupFormInput } from '@/lib/types';
 
-const getGroupNameFromLink = (link: string): string => {
-    try {
-        const path = new URL(link).pathname;
-        const name = path.substring(1).replace(/[^a-zA-Z0-9 ]/g, ' ').trim();
-        return name || 'Unnamed Group';
-    } catch (error) {
-        console.error('Error parsing group name:', error);
-        return 'Unnamed Group';
-    }
-};
 
 export async function submitGroup(formData: GroupFormInput) {
   try {
-    const groupName = getGroupNameFromLink(formData.link);
-    
+    // Check if group with the same link already exists
     const groupsRef = ref(db, 'groups');
+    const q = query(groupsRef, orderByChild('link'), equalTo(formData.link));
+    const snapshot = await get(q);
+    if (snapshot.exists()) {
+      return { success: false, message: 'This group link has already been submitted.' };
+    }
+    
     const newGroupRef = push(groupsRef);
     
     const newGroup = {
-      name: groupName,
-      description: formData.description,
+      name: formData.name,
       category: formData.category,
       link: formData.link,
       status: 'pending' as const,

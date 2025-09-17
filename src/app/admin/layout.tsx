@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid, Folder, PanelLeft, LogOut } from 'lucide-react';
+import { Home, Grid, Folder, PanelLeft, LogOut, Megaphone } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -27,6 +27,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin', label: 'Dashboard', icon: Home },
     { href: '/admin/groups', label: 'Groups', icon: Grid },
     { href: '/admin/categories', label: 'Categories', icon: Folder },
+    { href: '/admin/advertising', label: 'Advertising', icon: Megaphone },
   ];
   
   if (pathname === '/admin/login') {

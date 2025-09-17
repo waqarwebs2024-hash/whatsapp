@@ -46,72 +46,16 @@ export function GroupCard({ group, category }: GroupCardProps) {
   };
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden transition-transform duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl">
-      <CardHeader className="flex-row items-start gap-4">
-        <Image
-          src={group.iconUrl}
-          alt={`${group.name} icon`}
-          width={56}
-          height={56}
-          className="rounded-lg border"
-          data-ai-hint={group.imageHint}
-        />
-        <div className="flex-1">
-          <div className="flex items-start justify-between">
-            <CardTitle className="font-headline text-lg">{group.name}</CardTitle>
-            <AlertDialog>
-               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
-                    <MoreVertical className="h-4 w-4" />
-                    <span className="sr-only">More options</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <AlertDialogTrigger asChild>
-                    <DropdownMenuItem>
-                      <Flag className="mr-2 h-4 w-4" />
-                      Report Group
-                    </DropdownMenuItem>
-                  </AlertDialogTrigger>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Report "{group.name}"?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This action will flag the group for review by our moderation team. Are you sure you want to proceed?
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleReport}>Report</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-          {category && (
-            <div className="mt-1 flex items-center gap-2">
-              <Icon name={category.icon} className="h-4 w-4 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">{category.name}</span>
-            </div>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="flex-grow">
-        <CardDescription>{group.description}</CardDescription>
-      </CardContent>
-      <CardFooter className="flex justify-between">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Users className="h-4 w-4" />
-          <span>{group.members} members</span>
+    <div className="flex items-center justify-between rounded-md border p-4">
+        <div className='flex items-center gap-4'>
+            {category && <Icon name={category.icon} className="h-6 w-6 text-muted-foreground" />}
+            <span className="font-medium">{group.name}</span>
         </div>
         <Button asChild style={{ backgroundColor: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))' }} className="hover:opacity-90">
           <Link href={group.link} target="_blank" rel="noopener noreferrer">
             Join Group
           </Link>
         </Button>
-      </CardFooter>
-    </Card>
+    </div>
   );
 }

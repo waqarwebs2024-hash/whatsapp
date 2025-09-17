@@ -10,7 +10,6 @@ export type GroupStatus = 'pending' | 'approved' | 'rejected';
 export interface Group {
   id: string;
   name: string;
-  description: string;
   category: string; // category id
   link: string;
   members: number;
@@ -22,6 +21,6 @@ export interface Group {
 
 export interface GroupFormInput {
     link: string;
-    description: string;
+    name: string;
     category: string;
 }

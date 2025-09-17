@@ -57,7 +57,6 @@ export const columns: ColumnDef<Group>[] = [
                 />
                 <div className="flex flex-col">
                     <span className="font-medium">{group.name}</span>
-                    <span className="text-xs text-muted-foreground truncate max-w-xs">{group.description}</span>
                 </div>
             </div>
         )

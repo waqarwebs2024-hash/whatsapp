@@ -30,8 +30,7 @@ export function GroupGrid({ groups, categories }: GroupGridProps) {
       .filter((group) => {
         const term = searchTerm.toLowerCase();
         return (
-          group.name.toLowerCase().includes(term) ||
-          group.description.toLowerCase().includes(term)
+          group.name.toLowerCase().includes(term)
         );
       })
       .filter((group) => {
@@ -91,7 +90,7 @@ export function GroupGrid({ groups, categories }: GroupGridProps) {
       <AnimatePresence>
         <motion.div
           layout
-          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="space-y-2"
         >
           {filteredGroups.length > 0 ? (
             filteredGroups.map((group) => {

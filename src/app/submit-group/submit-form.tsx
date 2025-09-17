@@ -16,7 +16,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -41,10 +40,10 @@ const formSchema = z.object({
     .refine((val) => val.startsWith('https://chat.whatsapp.com/'), {
       message: 'Link must start with https://chat.whatsapp.com/',
     }),
-  description: z
+  name: z
     .string()
-    .min(20, { message: 'Description must be at least 20 characters.' })
-    .max(200, { message: 'Description cannot exceed 200 characters.' }),
+    .min(3, { message: 'Group name must be at least 3 characters.' })
+    .max(100, { message: 'Group name cannot exceed 100 characters.' }),
   category: z.string({ required_error: 'Please select a category.' }),
 });
 
@@ -73,7 +72,7 @@ export function SubmitGroupForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       link: '',
-      description: '',
+      name: '',
     },
   });
 
@@ -125,7 +124,7 @@ export function SubmitGroupForm() {
         <CardHeader>
             <CardTitle className="font-headline text-3xl">Submit a New Group</CardTitle>
             <CardDescription>
-                Fill out the form below to add your WhatsApp group to our hub. The group's name and icon will be fetched automatically. All submissions are reviewed by an admin before being published.
+                Fill out the form below to add your WhatsApp group to our hub. All submissions are reviewed by an admin before being published.
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -141,7 +140,23 @@ export function SubmitGroupForm() {
                         <Input placeholder="https://chat.whatsapp.com/..." {...field} />
                     </FormControl>
                     <FormDescription>
-                        This must be a valid WhatsApp group invite link. The group name will be fetched automatically from this link.
+                        This must be a valid WhatsApp group invite link.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Group Name</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g. React Developers" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                        The public name of your WhatsApp group.
                     </FormDescription>
                     <FormMessage />
                     </FormItem>
@@ -170,26 +185,6 @@ export function SubmitGroupForm() {
                         ))}
                         </SelectContent>
                     </Select>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl>
-                        <Textarea
-                        placeholder="Tell us about your group..."
-                        className="resize-none"
-                        {...field}
-                        />
-                    </FormControl>
-                    <FormDescription>
-                        A brief and engaging description of your group's purpose.
-                    </FormDescription>
                     <FormMessage />
                     </FormItem>
                 )}
